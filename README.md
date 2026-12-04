@@ -6,6 +6,7 @@ Aplikasi web sederhana untuk mengisi **Lembar Hasil Pemeliharaan Pengujian/Pengu
 
 - Tanpa server dan tanpa build: HTML + JavaScript biasa.
 - Data tersimpan di browser perangkat (localStorage); ada fitur cadangan/impor JSON.
+- Opsional: sinkronisasi antar perangkat/tim lewat **Supabase** (lihat bagian di bawah).
 - Bisa dibuka langsung dari `index.html` (offline) atau di-host di GitHub Pages.
 
 ## Cara deploy ke GitHub Pages
@@ -25,6 +26,10 @@ Alternatif tanpa Actions: Settings → Pages → Source: *Deploy from a branch* 
 | `js/export.js` | Mengisi template Excel (edit XML sheet) |
 | `js/app.js` | Daftar formulir, editor, autosave, cadangan |
 | `js/template-data.js` | Template Excel asli (base64) |
+| `js/config.js` | URL & anon key Supabase (isi sendiri) |
+| `js/cloud.js` | Login dan sinkronisasi ke Supabase |
+| `supabase/schema.sql` | Tabel + Row Level Security |
+| `vendor/supabase.js` | supabase-js 2.45.4 (MIT) |
 | `vendor/jszip.min.js` | JSZip 3.10.1 (MIT) |
 
 ## Pemetaan sel Excel
@@ -37,3 +42,19 @@ Semua ada di `js/schema.js`.
 ## Mengganti template
 Ganti isi `js/template-data.js` dengan base64 template baru
 (`base64 -w0 template.xlsx`), lalu sesuaikan pemetaan sel di `js/schema.js` bila tata letaknya berubah.
+
+## Menghubungkan ke Supabase
+1. Buat project di <https://supabase.com>.
+2. **SQL Editor → New query**, tempel isi `supabase/schema.sql`, lalu **Run**.
+3. **Project Settings → API**: salin *Project URL* dan *anon public key* ke `js/config.js`.
+   Jangan memakai `service_role` key di file ini.
+4. **Authentication → Providers → Email** harus aktif. Jika tidak ingin konfirmasi email saat uji coba,
+   matikan *Confirm email*. Anda juga bisa membuat user lewat **Authentication → Users → Add user**
+   (lebih aman jika pendaftaran bebas tidak diinginkan; matikan *Allow new users to sign up* di pengaturan Auth).
+5. **Authentication → URL Configuration**: isi *Site URL* dengan alamat GitHub Pages Anda.
+6. Commit dan push `js/config.js`. Buka aplikasi, lalu masuk dengan email dan password.
+
+Cara kerja sinkronisasi: data tetap disimpan lokal terlebih dahulu (aplikasi tetap jalan saat offline),
+lalu dikirim ke tabel `pms_records` setiap ada perubahan. Saat login atau menekan **Sinkronkan**, data lokal
+dan cloud digabung berdasarkan waktu ubah terbaru (updatedAt). Model akses bawaan: semua user yang sudah login
+berbagi data (tim); hapus hanya oleh pembuat formulir. Ubah di `supabase/schema.sql` bila perlu.

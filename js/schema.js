@@ -129,6 +129,26 @@
     };
   }
 
+  // Lengkapi struktur record dari sumber luar (cloud / impor / versi lama) agar tidak error
+  function normalize(rec) {
+    var base = emptyRecord();
+    rec.header = Object.assign({}, base.header, rec.header || {});
+    rec.params = Object.assign({}, base.params, rec.params || {});
+    rec.ttd = Object.assign({}, base.ttd, rec.ttd || {});
+    rec.catatan = rec.catatan || '';
+    rec.items = rec.items || {};
+    allItems().forEach(function (it) {
+      var d = Object.assign(emptyItem(), rec.items[it.key] || {});
+      ['prev', 'awal', 'akhir'].forEach(function (f) {
+        var a = Array.isArray(d[f]) ? d[f].slice(0, 3) : [];
+        while (a.length < 3) a.push('');
+        d[f] = a;
+      });
+      rec.items[it.key] = d;
+    });
+    return rec;
+  }
+
   // Evaluasi otomatis kesimpulan dari kondisi akhir. Mengembalikan 'Baik' | 'Tidak Baik' | ''.
   function evaluate(item, record) {
     if (!item.rule) return '';
@@ -174,7 +194,7 @@
     COLS: COLS, HEADER: HEADER, GROUPS: GROUPS, KES_OPTIONS: KES_OPTIONS,
     SERIAL_CELL: SERIAL_CELL, NOTE_CELL: NOTE_CELL, SIGN_CELLS: SIGN_CELLS,
     allItems: allItems, parseNum: parseNum, uid: uid, emptyItem: emptyItem,
-    emptyRecord: emptyRecord, defaultDefaults: defaultDefaults,
+    emptyRecord: emptyRecord, normalize: normalize, defaultDefaults: defaultDefaults,
     evaluate: evaluate, progress: progress, missing: missing
   };
 })(typeof window !== 'undefined' ? window : globalThis);
