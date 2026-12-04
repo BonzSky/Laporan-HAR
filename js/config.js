@@ -5,6 +5,6 @@
  * JANGAN pernah memasukkan service_role key ke file ini.
  * Biarkan kosong untuk memakai mode lokal saja (tanpa cloud). */
 window.PMS_CONFIG = {
-  SUPABASE_URL: '',
-  SUPABASE_ANON_KEY: ''
+  SUPABASE_URL: 'https://pxvdhkclizikpdugtkyd.supabase.co',
+  SUPABASE_ANON_KEY: 'sb_secret_MlS4Ywo4WJTzbfUqZI9vnA__e4kOsFj'
 };
